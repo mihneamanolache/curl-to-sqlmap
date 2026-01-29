@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>curl to sqlmap - Convert curl commands to sqlmap</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Free online tool to convert curl commands to sqlmap commands. Easily transform your curl requests into sqlmap syntax for SQL injection testing with configurable options for Tor, proxy, detection levels, and enumeration.">
+    <meta name="keywords" content="curl to sqlmap, curl sqlmap converter, sqlmap generator, sql injection tool, convert curl to sqlmap, sqlmap command builder, penetration testing, security testing, curl converter, sqlmap online">
+    <meta name="author" content="https://mihnea.dev">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="curl to sqlmap - Convert curl commands to sqlmap">
+    <meta property="og:description" content="Free online tool to convert curl commands to sqlmap commands for SQL injection testing. Supports Tor, proxy, custom headers, and all major sqlmap options.">
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="curl to sqlmap - Convert curl commands to sqlmap">
+    <meta name="twitter:description" content="Free online tool to convert curl commands to sqlmap commands for SQL injection testing.">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #58a6ff;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #8b949e;
+            margin-bottom: 24px;
+        }
+
+        .input-section, .options-section, .output-section {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            color: #c9d1d9;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #c9d1d9;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 13px;
+            padding: 12px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .option-group {
+            background: #0d1117;
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .option-group h3 {
+            color: #58a6ff;
+            font-size: 0.85rem;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .option-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .option-item input[type="checkbox"] {
+            margin-right: 8px;
+            accent-color: #58a6ff;
+        }
+
+        .option-item label {
+            display: inline;
+            font-weight: normal;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-bottom: 0;
+        }
+
+        .option-item code {
+            background: #30363d;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-left: 6px;
+            color: #7ee787;
+        }
+
+        .info-icon {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            background: #30363d;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            margin-left: 6px;
+            color: #8b949e;
+            cursor: help;
+            font-weight: bold;
+        }
+
+        .info-icon:hover {
+            background: #58a6ff;
+            color: #0d1117;
+        }
+
+        .info-icon .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: #c9d1d9;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: normal;
+            width: 220px;
+            text-align: left;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            border: 1px solid #30363d;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            z-index: 100;
+            transition: opacity 0.2s, visibility 0.2s;
+        }
+
+        .info-icon .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #30363d;
+        }
+
+        .info-icon:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .input-group label {
+            min-width: 100px;
+            margin-bottom: 0;
+            font-size: 0.9rem;
+        }
+
+        .input-group input[type="text"],
+        .input-group input[type="number"],
+        .input-group select {
+            flex: 1;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            color: #c9d1d9;
+            padding: 6px 10px;
+            font-size: 0.9rem;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .output-wrapper {
+            position: relative;
+        }
+
+        #output {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            min-height: 60px;
+            color: #7ee787;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #c9d1d9;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #30363d;
+        }
+
+        .copy-btn.copied {
+            background: #238636;
+            border-color: #238636;
+        }
+
+        .error {
+            color: #f85149;
+        }
+
+        .placeholder {
+            color: #8b949e;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>curl to sqlmap</h1>
+        <p class="subtitle">Convert curl commands to sqlmap for SQL injection testing</p>
+
+        <div class="input-section">
+            <label for="curl-input">Paste your curl command</label>
+            <textarea id="curl-input" placeholder="curl 'https://example.com/api?id=1' -H 'Cookie: session=abc123'"></textarea>
+        </div>
+
+        <div class="options-section">
+            <div class="options-grid">
+                <div class="option-group">
+                    <h3>Request</h3>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-random-agent">
+                        <label for="opt-random-agent">Random User-Agent</label>
+                        <code>--random-agent</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-tor">
+                        <label for="opt-tor">Use Tor</label>
+                        <code>--tor</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-check-tor">
+                        <label for="opt-check-tor">Check Tor</label>
+                        <code>--check-tor</code>
+                    </div>
+                    <div class="input-group">
+                        <label for="opt-proxy">Proxy</label>
+                        <input type="text" id="opt-proxy" placeholder="http://127.0.0.1:8080">
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <h3>Detection</h3>
+                    <div class="input-group">
+                        <label for="opt-level">Level (1-5)</label>
+                        <select id="opt-level">
+                            <option value="">Default (1)</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="opt-risk">Risk (1-3)</label>
+                        <select id="opt-risk">
+                            <option value="">Default (1)</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="opt-dbms">DBMS</label>
+                        <select id="opt-dbms">
+                            <option value="">Auto-detect</option>
+                            <option value="MySQL">MySQL</option>
+                            <option value="PostgreSQL">PostgreSQL</option>
+                            <option value="Oracle">Oracle</option>
+                            <option value="Microsoft SQL Server">MSSQL</option>
+                            <option value="SQLite">SQLite</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="opt-technique">Technique</label>
+                        <input type="text" id="opt-technique" placeholder="BEUSTQ">
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <h3>Injection</h3>
+                    <div class="input-group">
+                        <label for="opt-param">Parameter</label>
+                        <input type="text" id="opt-param" placeholder="id">
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-randomize">
+                        <label for="opt-randomize">Randomize Values</label>
+                        <span class="info-icon">?<span class="tooltip">Replaces all parameter values in URL query strings and POST data with random dummy strings. Useful for hiding sensitive data while testing.</span></span>
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <h3>Enumeration</h3>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-all">
+                        <label for="opt-all">All</label>
+                        <code>-a</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-banner">
+                        <label for="opt-banner">Banner</label>
+                        <code>-b</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-current-user">
+                        <label for="opt-current-user">Current User</label>
+                        <code>--current-user</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-current-db">
+                        <label for="opt-current-db">Current DB</label>
+                        <code>--current-db</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-dbs">
+                        <label for="opt-dbs">List Databases</label>
+                        <code>--dbs</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-tables">
+                        <label for="opt-tables">List Tables</label>
+                        <code>--tables</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-columns">
+                        <label for="opt-columns">List Columns</label>
+                        <code>--columns</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-dump">
+                        <label for="opt-dump">Dump Data</label>
+                        <code>--dump</code>
+                    </div>
+                    <div class="input-group">
+                        <label for="opt-db">Database</label>
+                        <input type="text" id="opt-db" placeholder="-D dbname">
+                    </div>
+                    <div class="input-group">
+                        <label for="opt-table">Table</label>
+                        <input type="text" id="opt-table" placeholder="-T tablename">
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <h3>General</h3>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-batch" checked>
+                        <label for="opt-batch">Batch Mode</label>
+                        <code>--batch</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-flush">
+                        <label for="opt-flush">Flush Session</label>
+                        <code>--flush-session</code>
+                    </div>
+                    <div class="input-group">
+                        <label for="opt-verbose">Verbose</label>
+                        <select id="opt-verbose">
+                            <option value="">Default (1)</option>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <h3>OS Access</h3>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-os-shell">
+                        <label for="opt-os-shell">OS Shell</label>
+                        <code>--os-shell</code>
+                    </div>
+                    <div class="option-item">
+                        <input type="checkbox" id="opt-os-pwn">
+                        <label for="opt-os-pwn">OS Pwn</label>
+                        <code>--os-pwn</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="output-section">
+            <label>sqlmap command</label>
+            <div class="output-wrapper">
+                <div id="output"><span class="placeholder">Enter a curl command above...</span></div>
+                <button class="copy-btn" onclick="copyOutput()">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function parseCurl(curlCommand) {
+            const result = {
+                url: '',
+                method: 'GET',
+                headers: {},
+                cookies: {},
+                data: ''
+            };
+
+            // Clean up the command
+            let cmd = curlCommand.trim();
+
+            // Remove 'curl' prefix
+            if (cmd.toLowerCase().startsWith('curl')) {
+                cmd = cmd.slice(4).trim();
+            }
+
+            // Extract URL (can be quoted or unquoted)
+            const urlMatch = cmd.match(/(?:^|\s)['"]?(https?:\/\/[^\s'"]+)['"]?/);
+            if (urlMatch) {
+                result.url = urlMatch[1];
+            }
+
+            // Extract headers (-H or --header)
+            const headerRegex = /(?:-H|--header)\s+['"]([^'"]+)['"]/g;
+            let headerMatch;
+            while ((headerMatch = headerRegex.exec(cmd)) !== null) {
+                const headerParts = headerMatch[1].split(':');
+                if (headerParts.length >= 2) {
+                    const key = headerParts[0].trim();
+                    const value = headerParts.slice(1).join(':').trim();
+
+                    // Handle cookies separately
+                    if (key.toLowerCase() === 'cookie') {
+                        value.split(';').forEach(cookie => {
+                            const [cookieKey, ...cookieValue] = cookie.split('=');
+                            if (cookieKey && cookieValue.length) {
+                                result.cookies[cookieKey.trim()] = cookieValue.join('=').trim();
+                            }
+                        });
+                    } else {
+                        result.headers[key] = value;
+                    }
+                }
+            }
+
+            // Extract data (-d or --data or --data-raw)
+            const dataMatch = cmd.match(/(?:-d|--data|--data-raw)\s+['"]([^'"]*)['"]/);
+            if (dataMatch) {
+                result.data = dataMatch[1];
+                result.method = 'POST';
+            }
+
+            // Extract method (-X or --request)
+            const methodMatch = cmd.match(/(?:-X|--request)\s+['"]?(\w+)['"]?/);
+            if (methodMatch) {
+                result.method = methodMatch[1].toUpperCase();
+            }
+
+            // Extract cookies from -b or --cookie
+            const cookieMatch = cmd.match(/(?:-b|--cookie)\s+['"]([^'"]+)['"]/);
+            if (cookieMatch) {
+                cookieMatch[1].split(';').forEach(cookie => {
+                    const [cookieKey, ...cookieValue] = cookie.split('=');
+                    if (cookieKey && cookieValue.length) {
+                        result.cookies[cookieKey.trim()] = cookieValue.join('=').trim();
+                    }
+                });
+            }
+
+            return result;
+        }
+
+        function escapeShell(str) {
+            return str.replace(/"/g, '\\"');
+        }
+
+        function generateSqlmap() {
+            const curlInput = document.getElementById('curl-input').value.trim();
+            const output = document.getElementById('output');
+
+            if (!curlInput) {
+                output.innerHTML = '<span class="placeholder">Enter a curl command above...</span>';
+                return;
+            }
+
+            try {
+                const parsed = parseCurl(curlInput);
+
+                if (!parsed.url) {
+                    output.innerHTML = '<span class="error">Could not extract URL from curl command</span>';
+                    return;
+                }
+
+                const args = [];
+                const useRandomAgent = document.getElementById('opt-random-agent').checked;
+
+                // URL
+                let targetUrl = parsed.url;
+                const randomizeValues = document.getElementById('opt-randomize').checked;
+                if (randomizeValues && targetUrl.includes('?')) {
+                    const [baseUrl, queryString] = targetUrl.split('?');
+                    const randomizedQuery = queryString.replace(/=([^&]*)/g, (match, value) => {
+                        return '=' + Math.random().toString(36).substring(2, 10);
+                    });
+                    targetUrl = baseUrl + '?' + randomizedQuery;
+                }
+                args.push(`-u "${escapeShell(targetUrl)}"`);
+
+                // POST data
+                if (parsed.data) {
+                    let postData = parsed.data;
+                    if (document.getElementById('opt-randomize').checked) {
+                        postData = postData.replace(/=([^&]*)/g, (match, value) => {
+                            return '=' + Math.random().toString(36).substring(2, 10);
+                        });
+                    }
+                    args.push(`--data="${escapeShell(postData)}"`);
+                }
+
+                // Headers
+                const headerList = [];
+                for (const [key, value] of Object.entries(parsed.headers)) {
+                    if (key.toLowerCase() === 'user-agent' && useRandomAgent) {
+                        continue;
+                    }
+                    headerList.push(`${key}: ${value}`);
+                }
+                if (headerList.length > 0) {
+                    args.push(`--headers="${escapeShell(headerList.join('\\n'))}"`);
+                }
+
+                // Cookies
+                const cookieList = [];
+                for (const [key, value] of Object.entries(parsed.cookies)) {
+                    cookieList.push(`${key}=${value}`);
+                }
+                if (cookieList.length > 0) {
+                    args.push(`--cookie="${escapeShell(cookieList.join('; '))}"`);
+                }
+
+                // Request options
+                if (useRandomAgent) args.push('--random-agent');
+                if (document.getElementById('opt-tor').checked) args.push('--tor');
+                if (document.getElementById('opt-check-tor').checked) args.push('--check-tor');
+
+                const proxy = document.getElementById('opt-proxy').value.trim();
+                if (proxy) args.push(`--proxy="${escapeShell(proxy)}"`);
+
+                // Detection options
+                const level = document.getElementById('opt-level').value;
+                if (level) args.push(`--level=${level}`);
+
+                const risk = document.getElementById('opt-risk').value;
+                if (risk) args.push(`--risk=${risk}`);
+
+                const dbms = document.getElementById('opt-dbms').value;
+                if (dbms) args.push(`--dbms="${dbms}"`);
+
+                const technique = document.getElementById('opt-technique').value.trim();
+                if (technique) args.push(`--technique=${technique}`);
+
+                // Injection options
+                const param = document.getElementById('opt-param').value.trim();
+                if (param) args.push(`-p "${escapeShell(param)}"`);
+
+                
+                // Enumeration options
+                if (document.getElementById('opt-all').checked) args.push('-a');
+                if (document.getElementById('opt-banner').checked) args.push('-b');
+                if (document.getElementById('opt-current-user').checked) args.push('--current-user');
+                if (document.getElementById('opt-current-db').checked) args.push('--current-db');
+                if (document.getElementById('opt-dbs').checked) args.push('--dbs');
+                if (document.getElementById('opt-tables').checked) args.push('--tables');
+                if (document.getElementById('opt-columns').checked) args.push('--columns');
+                if (document.getElementById('opt-dump').checked) args.push('--dump');
+
+                const db = document.getElementById('opt-db').value.trim();
+                if (db) args.push(`-D "${escapeShell(db)}"`);
+
+                const table = document.getElementById('opt-table').value.trim();
+                if (table) args.push(`-T "${escapeShell(table)}"`);
+
+                // General options
+                if (document.getElementById('opt-batch').checked) args.push('--batch');
+                if (document.getElementById('opt-flush').checked) args.push('--flush-session');
+
+                const verbose = document.getElementById('opt-verbose').value;
+                if (verbose) args.push(`-v ${verbose}`);
+
+                // OS Access options
+                if (document.getElementById('opt-os-shell').checked) args.push('--os-shell');
+                if (document.getElementById('opt-os-pwn').checked) args.push('--os-pwn');
+
+                const command = `sqlmap ${args.join(' ')}`;
+                output.textContent = command;
+
+            } catch (e) {
+                output.innerHTML = `<span class="error">Error parsing curl command: ${e.message}</span>`;
+            }
+        }
+
+        function copyOutput() {
+            const output = document.getElementById('output');
+            const btn = document.querySelector('.copy-btn');
+
+            if (output.querySelector('.placeholder') || output.querySelector('.error')) {
+                return;
+            }
+
+            navigator.clipboard.writeText(output.textContent).then(() => {
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Add event listeners
+        document.getElementById('curl-input').addEventListener('input', generateSqlmap);
+
+        // Add listeners to all options
+        document.querySelectorAll('input, select').forEach(el => {
+            el.addEventListener('change', generateSqlmap);
+            el.addEventListener('input', generateSqlmap);
+        });
+    </script>
+</body>
+</html>
